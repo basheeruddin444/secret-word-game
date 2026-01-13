@@ -3,14 +3,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Secret Word Game</title>
+<title>🎭 Secret Word Game</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #141e30, #243b55);
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -22,20 +26,23 @@ body {
     background: rgba(0,0,0,0.65);
     padding: 25px;
     border-radius: 18px;
-    width: 90%;
-    max-width: 420px;
+    width: 92%;
+    max-width: 430px;
     text-align: center;
-    box-shadow: 0 0 25px rgba(0,0,0,0.7);
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    animation: fadeIn 0.8s ease;
 }
 
-/* EMAIL BAR – VERY VISIBLE */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
 .email-bar {
-    background: #222;
-    border: 1px solid #444;
+    background: #111;
     border-radius: 8px;
     margin: 12px 0;
-    padding: 10px 0;
-    font-size: 15px;
+    padding: 10px;
     color: #ffcc70;
     font-weight: bold;
 }
@@ -47,26 +54,33 @@ input {
     border-radius: 8px;
     border: none;
     margin-top: 10px;
+    text-align: center;
 }
 
 button {
     margin-top: 18px;
-    padding: 12px 28px;
+    padding: 12px 26px;
     font-size: 16px;
     border: none;
     border-radius: 8px;
     background: linear-gradient(45deg,#ff9800,#ffc107);
-    color: black;
     cursor: pointer;
+    transition: 0.3s;
 }
 
 button:hover {
-    transform: scale(1.05);
+    transform: scale(1.07);
 }
 
 .player {
     font-size: 18px;
-    margin-top: 10px;
+    margin-top: 12px;
+}
+
+.progress {
+    font-size: 14px;
+    margin-top: 6px;
+    color: #ccc;
 }
 
 .card-container {
@@ -97,6 +111,7 @@ button:hover {
     align-items: center;
     font-size: 26px;
     font-weight: bold;
+    padding: 10px;
 }
 
 .card-front {
@@ -109,28 +124,29 @@ button:hover {
 }
 
 .imposter {
-    background: linear-gradient(145deg,#000,#444) !important;
+    background: linear-gradient(145deg,#000,#555) !important;
+}
+
+.end-screen button {
+    margin: 10px;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
-    <h1>🎭 Secret War</h1>
+<div class="container" id="mainBox">
+    <h1>🎭 Secret Word</h1>
 
-    <!-- EMAIL SCROLL (GUARANTEED VISIBLE) -->
     <div class="email-bar">
-        <marquee scrollamount="6">
-            📧 basheer13092005@gmail.com
-        </marquee>
+        <marquee scrollamount="5">📧 basheer13092005@gmail.com</marquee>
     </div>
 
-    <p>Pass the device carefully</p>
+    <p>Pass the device carefully 🔁</p>
 
     <!-- SETUP -->
     <div id="setup">
-        <input type="number" id="players" placeholder="Enter number of players (min 3)">
+        <input type="number" id="players" placeholder="Enter players (min 3)">
         <br>
         <button onclick="startGame()">Start Game</button>
     </div>
@@ -138,13 +154,14 @@ button:hover {
     <!-- GAME -->
     <div id="game" style="display:none;">
         <div class="player" id="playerText"></div>
+        <div class="progress" id="progressText"></div>
 
         <button id="showBtn" onclick="flipCard()">SHOW CARD</button>
 
         <div class="card-container">
             <div class="card" id="card">
                 <div class="card-face card-front">🔒 Hidden</div>
-                <div class="card-face card-back" id="cardBack">WORD</div>
+                <div class="card-face card-back" id="cardBack"></div>
             </div>
         </div>
 
@@ -167,27 +184,19 @@ let currentPlayer = 1;
 let imposterPlayer = 0;
 let secretWord = "";
 
-/* CACHE BUTTON ELEMENTS (FIXES BUG) */
 const showBtn = document.getElementById("showBtn");
 const nextBtn = document.getElementById("nextBtn");
 
 function startGame() {
-    const input = document.getElementById("players").value.trim();
-    const num = Number(input);
+    const num = Number(document.getElementById("players").value);
 
-    if (input === "" || isNaN(num)) {
-        alert("Please enter number of players");
-        return;
-    }
-
-    if (num < 3) {
+    if (!num || num < 3) {
         alert("Minimum 3 players required");
         return;
     }
 
     totalPlayers = num;
     currentPlayer = 1;
-
     imposterPlayer = Math.floor(Math.random() * totalPlayers) + 1;
     secretWord = words[Math.floor(Math.random() * words.length)];
 
@@ -200,6 +209,9 @@ function startGame() {
 function resetPlayer() {
     document.getElementById("playerText").innerText =
         "Player " + currentPlayer + " – Tap SHOW CARD";
+
+    document.getElementById("progressText").innerText =
+        "Player " + currentPlayer + " of " + totalPlayers;
 
     document.getElementById("card").classList.remove("flip");
     showBtn.style.display = "inline-block";
@@ -226,12 +238,26 @@ function nextPlayer() {
     currentPlayer++;
 
     if (currentPlayer > totalPlayers) {
-        document.getElementById("game").innerHTML =
-            "<h2>🎉 All cards shown!</h2><p>Now discuss & find the Imposter 😈</p>";
+        showEndScreen();
         return;
     }
-
     resetPlayer();
+}
+
+function showEndScreen() {
+    document.getElementById("mainBox").innerHTML = `
+        <h2>🎉 All cards shown!</h2>
+        <p>Discuss & find the Imposter 😈</p>
+        <div class="end-screen">
+            <button onclick="location.reload()">🔄 Play Again</button>
+            <button onclick="exitGame()">❌ Exit</button>
+        </div>
+    `;
+}
+
+function exitGame() {
+    document.body.innerHTML =
+        "<h1 style='color:white;text-align:center;'>Thanks for Playing 🎭</h1>";
 }
 </script>
 
