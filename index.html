@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secret Word Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.container {
+    background: rgba(0,0,0,0.65);
+    padding: 25px;
+    border-radius: 18px;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(0,0,0,0.7);
+}
+
+/* EMAIL BAR – VERY VISIBLE */
+.email-bar {
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 8px;
+    margin: 12px 0;
+    padding: 10px 0;
+    font-size: 15px;
+    color: #ffcc70;
+    font-weight: bold;
+}
+
+input {
+    width: 80%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 10px;
+}
+
+button {
+    margin-top: 18px;
+    padding: 12px 28px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(45deg,#ff9800,#ffc107);
+    color: black;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.player {
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+.card-container {
+    perspective: 1000px;
+    margin-top: 25px;
+}
+
+.card {
+    width: 100%;
+    min-height: 150px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+}
+
+.card.flip {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.card-front {
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+}
+
+.card-back {
+    background: linear-gradient(145deg,#ff512f,#dd2476);
+    transform: rotateY(180deg);
+}
+
+.imposter {
+    background: linear-gradient(145deg,#000,#444) !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🎭 Secret War</h1>
+
+    <!-- EMAIL SCROLL (GUARANTEED VISIBLE) -->
+    <div class="email-bar">
+        <marquee scrollamount="6">
+            📧 basheer13092005@gmail.com
+        </marquee>
+    </div>
+
+    <p>Pass the device carefully</p>
+
+    <!-- SETUP -->
+    <div id="setup">
+        <input type="number" id="players" placeholder="Enter number of players (min 3)">
+        <br>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="game" style="display:none;">
+        <div class="player" id="playerText"></div>
+
+        <button id="showBtn" onclick="flipCard()">SHOW CARD</button>
+
+        <div class="card-container">
+            <div class="card" id="card">
+                <div class="card-face card-front">🔒 Hidden</div>
+                <div class="card-face card-back" id="cardBack">WORD</div>
+            </div>
+        </div>
+
+        <button id="nextBtn" onclick="nextPlayer()" style="display:none;">
+            NEXT PLAYER
+        </button>
+    </div>
+</div>
+
+<script>
+const words = [
+"Baahubali","RRR","Pushpa","Magadheera","Athadu",
+"Rangasthalam","Gabbar Singh","Indra","Bommarillu",
+"Prabhas","Mahesh Babu","Allu Arjun","Jr NTR",
+"Fan","Mobile","Bottle","Chair","Laptop","Bag","Pen"
+];
+
+let totalPlayers = 0;
+let currentPlayer = 1;
+let imposterPlayer = 0;
+let secretWord = "";
+
+/* CACHE BUTTON ELEMENTS (FIXES BUG) */
+const showBtn = document.getElementById("showBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function startGame() {
+    const input = document.getElementById("players").value.trim();
+    const num = Number(input);
+
+    if (input === "" || isNaN(num)) {
+        alert("Please enter number of players");
+        return;
+    }
+
+    if (num < 3) {
+        alert("Minimum 3 players required");
+        return;
+    }
+
+    totalPlayers = num;
+    currentPlayer = 1;
+
+    imposterPlayer = Math.floor(Math.random() * totalPlayers) + 1;
+    secretWord = words[Math.floor(Math.random() * words.length)];
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    resetPlayer();
+}
+
+function resetPlayer() {
+    document.getElementById("playerText").innerText =
+        "Player " + currentPlayer + " – Tap SHOW CARD";
+
+    document.getElementById("card").classList.remove("flip");
+    showBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+}
+
+function flipCard() {
+    const back = document.getElementById("cardBack");
+
+    if (currentPlayer === imposterPlayer) {
+        back.innerText = "🕵️ IMPOSTER";
+        back.classList.add("imposter");
+    } else {
+        back.innerText = secretWord;
+        back.classList.remove("imposter");
+    }
+
+    document.getElementById("card").classList.add("flip");
+    showBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+}
+
+function nextPlayer() {
+    currentPlayer++;
+
+    if (currentPlayer > totalPlayers) {
+        document.getElementById("game").innerHTML =
+            "<h2>🎉 All cards shown!</h2><p>Now discuss & find the Imposter 😈</p>";
+        return;
+    }
+
+    resetPlayer();
+}
+</script>
+
+</body>
+</html>
